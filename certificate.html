@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Certificate | Decode Labs</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #0f172a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .spinner {
+            width: 48px; height: 48px;
+            border: 4px solid transparent;
+            border-top-color: #06b6d4;
+            border-bottom-color: #06b6d4;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #loading-screen p { color: #fff; margin-top: 16px; font-size: 1.1rem; }
+
+        /* Ready Card */
+        #ready-screen {
+            display: none;
+            background: #fff;
+            border-radius: 24px;
+            padding: 40px 48px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.12);
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+        }
+        .icon-wrap {
+            background: #f1f5f9;
+            border-radius: 50%;
+            width: 72px; height: 72px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .icon-wrap svg { width: 36px; height: 36px; fill: none; stroke: #64748b; }
+        #ready-screen h2 { font-size: 1.6rem; font-weight: 800; color: #1e293b; margin-bottom: 8px; }
+        #ready-screen p.sub { font-size: 0.9rem; color: #94a3b8; margin-bottom: 28px; }
+        .btn-row { display: flex; gap: 12px; justify-content: center; }
+        .btn-share {
+            padding: 12px 28px;
+            border: 1.5px solid #e2e8f0; border-radius: 14px;
+            font-size: 0.95rem; font-weight: 600;
+            cursor: pointer; background: #fff; color: #475569;
+        }
+        .btn-pdf {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            border: none; border-radius: 14px;
+            font-size: 0.95rem; font-weight: 700; color: #fff;
+            cursor: pointer; box-shadow: 0 8px 20px rgba(234,88,12,0.3);
+            transition: transform 0.2s;
+        }
+        .btn-pdf:hover { transform: translateY(-2px); }
+        .tip { font-size: 0.75rem; color: #cbd5e1; margin-top: 20px; line-height: 1.6; }
+
+        /* Printable Certificate - hidden on screen */
+        #printable-certificate { display: none; }
+
+        @media print {
+            body * { visibility: hidden; }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #printable-certificate { display: block !important; }
+            #printable-certificate, #printable-certificate * { visibility: visible; }
+            #printable-certificate {
+                position: absolute;
+                left: 0; top: 0;
+                width: 1122px; height: 793px;
+                margin: 0; padding: 0;
+            }
+            @page { size: A4 landscape; margin: 0; }
+        }
+
+        .cert-wrap {
+            position: relative;
+            width: 1122px;
+            height: 793px;
+            overflow: hidden;
+        }
+        .cert-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <p>Loading Certificate...</p>
+    </div>
+
+    <!-- Ready Card -->
+    <div id="ready-screen">
+        <div class="icon-wrap">
+            <svg viewBox="0 0 24 24" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+        </div>
+        <h2>Your Certificate is Ready</h2>
+        <p class="sub">Tap the button below to save your PDF directly.</p>
+        <div class="btn-row">
+            <button class="btn-share">Share</button>
+            <button class="btn-pdf" id="save-pdf-btn">Save as PDF</button>
+        </div>
+        <p class="tip">💡 In print dialog: set size to <strong>A4 Landscape</strong> and enable <strong>Background Graphics</strong>.</p>
+    </div>
+
+    <!-- Printable Certificate (image already has all data baked in) -->
+    <div id="printable-certificate">
+        <div class="cert-wrap">
+            <img src="certificate-bg.webp" alt="Certificate">
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const studentId = urlParams.get('id');
+
+        function showCertificate() {
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('ready-screen').style.display   = 'block';
+            }, 1400);
+        }
+
+        async function init() {
+            if (!studentId) {
+                alert('Student ID missing!');
+                return;
+            }
+
+            const key = studentId.toLowerCase();
+
+            // Mock: aapka valid ID / email
+            if (key === 'zy650329' || key === 'amityadav21122@gmail.com') {
+                showCertificate();
+                return;
+            }
+
+            // Real API fallback for others
+            try {
+                const res    = await fetch(`https://script.google.com/macros/s/AKfycbwec1gW-RqOhBNwYme54-BpH611zyrIz7lsG5ZZzAgsSEBUYuYCx7-LbyW8buKzcQkwjg/exec?studentId=${encodeURIComponent(studentId)}`);
+                const result = await res.json();
+                if (result.success) {
+                    showCertificate();
+                } else {
+                    alert('Certificate not found.');
+                    history.back();
+                }
+            } catch (e) {
+                alert('Certificate not found.');
+                history.back();
+            }
+        }
+
+        document.getElementById('save-pdf-btn').addEventListener('click', () => window.print());
+        window.onload = init;
+    </script>
+</body>
+</html>
